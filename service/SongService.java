@@ -1,39 +1,6 @@
-// package service;
-// import java.util.ArrayList;
-// import java.util.List;
-// import java.util.stream.Collectors;
-
-// import model.Song;
-// public class SongService {
-//     public List<Song> searchByArtist(ArrayList<Song> songs, String artist) {
-
-//     return songs.stream()
-//             .filter(s -> s.getArtist().equalsIgnoreCase(artist))
-//             .collect(Collectors.toList());
-// }
-// public List<Song> sortSongsByTitle(ArrayList<Song> songs) {
-
-//     return songs.stream()
-//             .sorted((s1, s2) ->
-//                 s1.getTitle().compareToIgnoreCase(s2.getTitle()))
-//             .collect(Collectors.toList());
-// }
-// public List<String> getAllSongTitles(ArrayList<Song> songs) {
-
-//     return songs.stream()
-//             .map(s -> s.getTitle())
-//             .collect(Collectors.toList());
-// }
-// public List<String> getUniqueArtists(ArrayList<Song> songs) {
-
-//     return songs.stream()
-//             .map(s -> s.getArtist())
-//             .distinct()
-//             .collect(Collectors.toList());
-// }
-// }
-
 package service;
+
+
 
 import dao.SongDAO;
 import model.Song;

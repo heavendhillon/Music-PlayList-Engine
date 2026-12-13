@@ -1,261 +1,4 @@
-// package dao;
-
-// import java.sql.*;
-// import java.util.ArrayList;
-
-// import config.DBConnection;
-// import model.Playlist;
-// import model.Song;
-
-// public class PlaylistDAO {
-
-//     public void createPlaylist(String playlistName) {
-
-//         String query = "INSERT INTO playlists (playlist_name) VALUES (?)";
-
-//         try (Connection con = DBConnection.getConnection();
-//                 PreparedStatement pst = con.prepareStatement(query)) {
-
-//             pst.setString(1, playlistName);
-
-//             int rows = pst.executeUpdate();
-
-//             if (rows > 0) {
-//                 System.out.println("Playlist created successfully!");
-//             }
-
-//         } catch (SQLException e) {
-//             e.printStackTrace();
-//         }
-//     }
-
-//     public ArrayList<Playlist> getAllPlaylists() {
-
-//         ArrayList<Playlist> playlists = new ArrayList<>();
-
-//         String query = "SELECT * FROM playlists";
-
-//         try (Connection con = DBConnection.getConnection();
-//                 PreparedStatement pst = con.prepareStatement(query);
-//                 ResultSet rs = pst.executeQuery()) {
-
-//             while (rs.next()) {
-
-//                 int id = rs.getInt("playlist_id");
-//                 String name = rs.getString("playlist_name");
-
-//                 Playlist playlist = new Playlist(id, name);
-
-//                 playlists.add(playlist);
-//             }
-
-//         } catch (SQLException e) {
-//             e.printStackTrace();
-//         }
-
-//         return playlists;
-//     }
-
-//     public void addSongToPlaylist(int playlistId, int songId, int position) {
-
-//         String query = "INSERT INTO playlist_songs (playlist_id, song_id, position) VALUES (?, ?, ?)";
-
-//         try (Connection con = DBConnection.getConnection();
-//                 PreparedStatement pst = con.prepareStatement(query)) {
-
-//             pst.setInt(1, playlistId);
-//             pst.setInt(2, songId);
-//             pst.setInt(3, position);
-
-//             int rows = pst.executeUpdate();
-
-//             if (rows > 0) {
-//                 System.out.println("Song added to playlist successfully!");
-//             }
-
-//         } catch (SQLException e) {
-//             e.printStackTrace();
-//         }
-//     }
-
-//     public ArrayList<Song> getPlaylistSongs(int playlistId) {
-
-//         ArrayList<Song> songs = new ArrayList<>();
-
-//         String query = "SELECT s.* FROM songs s " +
-//                 "JOIN playlist_songs ps ON s.song_id = ps.song_id " +
-//                 "WHERE ps.playlist_id = ? " +
-//                 "ORDER BY ps.position ASC";
-
-//         try (Connection con = DBConnection.getConnection();
-//                 PreparedStatement pst = con.prepareStatement(query)) {
-
-//             pst.setInt(1, playlistId);
-
-//             ResultSet rs = pst.executeQuery();
-
-//             while (rs.next()) {
-
-//                 Song song = new Song(
-//                         rs.getInt("song_id"),
-//                         rs.getString("title"),
-//                         rs.getString("artist"),
-//                         rs.getString("album"),
-//                         rs.getString("genre"),
-//                         rs.getInt("duration"));
-
-//                 songs.add(song);
-//             }
-
-//         } catch (SQLException e) {
-//             e.printStackTrace();
-//         }
-
-//         return songs;
-//     }
-
-//     public void removeSongFromPlaylist(int playlistId, int songId) {
-
-//         String query = "DELETE FROM playlist_songs WHERE playlist_id = ? AND song_id = ?";
-
-//         try (Connection con = DBConnection.getConnection();
-//                 PreparedStatement pst = con.prepareStatement(query)) {
-
-//             pst.setInt(1, playlistId);
-//             pst.setInt(2, songId);
-
-//             int rows = pst.executeUpdate();
-
-//             if (rows > 0) {
-//                 System.out.println("Song removed from playlist successfully!");
-//             } else {
-//                 System.out.println("Song not found in this playlist!");
-//             }
-
-//         } catch (SQLException e) {
-//             e.printStackTrace();
-//         }
-//     }
-
-//     public void changeSongPosition(int playlistId, int songId, int newPosition) {
-
-//         String findQuery = "SELECT position FROM playlist_songs WHERE playlist_id = ? AND song_id = ?";
-
-//         String updateQuery = "UPDATE playlist_songs SET position = ? WHERE playlist_id = ? AND song_id = ?";
-
-//         try (Connection con = DBConnection.getConnection();) {
-
-//             con.setAutoCommit(false);
-
-//             try (PreparedStatement findPst = con.prepareStatement(findQuery)) {
-
-//                 findPst.setInt(1, playlistId);
-//                 findPst.setInt(2, songId);
-
-//                 ResultSet rs = findPst.executeQuery();
-
-//                 if (!rs.next()) {
-//                     System.out.println("Song not found in this playlist!");
-//                     con.rollback();
-//                     return;
-//                 }
-
-//                 int oldPosition = rs.getInt("position");
-
-//                 if (oldPosition == newPosition) {
-//                     System.out.println("Song is already at this position!");
-//                     con.rollback();
-//                     return;
-//                 }
-
-//                 int tempPosition = -1;
-
-//                 try (PreparedStatement pst = con.prepareStatement(updateQuery)) {
-
-//                     // Temporarily move the selected song
-//                     pst.setInt(1, tempPosition);
-//                     pst.setInt(2, playlistId);
-//                     pst.setInt(3, songId);
-//                     pst.executeUpdate();
-
-//                     // Shift other songs
-//                     String shiftQuery;
-
-//                     if (newPosition < oldPosition) {
-//                         shiftQuery = "UPDATE playlist_songs SET position = position + 1 " +
-//                                 "WHERE playlist_id = ? AND position >= ? AND position < ?";
-//                     } else {
-//                         shiftQuery = "UPDATE playlist_songs SET position = position - 1 " +
-//                                 "WHERE playlist_id = ? AND position > ? AND position <= ?";
-//                     }
-
-//                     try (PreparedStatement shiftPst = con.prepareStatement(shiftQuery)) {
-
-//                         shiftPst.setInt(1, playlistId);
-
-//                         if (newPosition < oldPosition) {
-//                             shiftPst.setInt(2, newPosition);
-//                             shiftPst.setInt(3, oldPosition);
-//                         } else {
-//                             shiftPst.setInt(2, oldPosition);
-//                             shiftPst.setInt(3, newPosition);
-//                         }
-
-//                         shiftPst.executeUpdate();
-//                     }
-
-//                     // Put selected song at its new position
-//                     pst.setInt(1, newPosition);
-//                     pst.setInt(2, playlistId);
-//                     pst.setInt(3, songId);
-//                     pst.executeUpdate();
-//                 }
-
-//                 con.commit();
-//                 System.out.println("Song position changed successfully!");
-
-//             } catch (SQLException e) {
-//                 con.rollback();
-//                 throw e;
-//             }
-
-//         } catch (SQLException e) {
-//             e.printStackTrace();
-//         }
-//     }
-//     // DELETE PLAYLIST
-// public void deletePlaylist(int playlistId) {
-
-//     try {
-
-//         Connection con = DBConnection.getConnection();
-
-//         String query = "DELETE FROM playlists WHERE playlist_id = ?";
-
-//         PreparedStatement pst = con.prepareStatement(query);
-
-//         pst.setInt(1, playlistId);
-
-//         int rows = pst.executeUpdate();
-
-//         if (rows > 0) {
-//             System.out.println("Playlist deleted successfully!");
-//         } else {
-//             System.out.println("Playlist not found!");
-//         }
-
-//         pst.close();
-//         con.close();
-
-//     } catch (SQLException e) {
-//         e.printStackTrace();
-//     }
-// }
-
-// }
-
 package dao;
-
 import config.DBConnection;
 import model.Playlist;
 import model.Song;
@@ -344,7 +87,24 @@ public class PlaylistDAO {
             return pst.executeUpdate() > 0;
         }
     }
+    public int SearchSongsinplaylist(int playlistId,int songId) throws Exception{
+        
+        String query="Select * from playlist_songs where song_id=?";
+        try(Connection con=DBConnection.getConnection();
+            PreparedStatement ps=con.prepareStatement(query)){
+                
+                ps.setInt(1,playlistId);
+                ResultSet rs=ps.executeQuery();
+                while(rs.next()){
+                    return rs.getInt(1);
+                }
+            }
+            return -1;
+            
+       
 
+    }
+ 
     // ADD SONG TO PLAYLIST
     public boolean addSongToPlaylist(int playlistId, int songId)
             throws SQLException {
