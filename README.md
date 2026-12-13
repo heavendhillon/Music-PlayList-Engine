@@ -1,101 +1,82 @@
 # 🎵 Music Playlist Engine
 
-A console-based music playlist management system built using **Java, JDBC, and MySQL**. This project demonstrates backend development concepts including database connectivity, CRUD operations, DAO and Service architecture, Java Collections, Stream API, and multithreading.
+A Java-based console application for managing songs, organizing playlists, simulating music playback, and analyzing listening activity.
+
+Built using **Java 17, JDBC, and MySQL**, this project demonstrates practical applications of Object-Oriented Programming, Collections Framework, Stream API, SQL operations, and Multithreading.
 
 ## 🚀 Features
 
-### 🎶 Song Management
+### 1. Song Management
 - Add new songs to the music library.
 - View all available songs.
-- Search songs by title or artist.
+- Search songs by ID, title, or artist.
 - Update existing song details.
 - Delete songs from the library.
+- Automatically generate Song IDs using MySQL `AUTO_INCREMENT`.
 
-### 📂 Playlist Management
-- Create and manage multiple playlists.
+### 2. Playlist Management
+- Create new playlists.
+- View all playlists.
+- Rename existing playlists.
+- Delete playlists.
 - Add songs to playlists.
 - Remove songs from playlists.
-- View songs within a playlist.
-- Rename and delete playlists.
-- Change the position of songs within a playlist.
+- Reorder songs within a playlist.
 
-### ▶️ Playback Management
-- Load playlists for playback.
+### 3. Playlist Search & Sorting
+- Search songs within a playlist by:
+  - Title
+  - Artist
+  - Genre
+- Sort playlist songs by:
+  - Title
+  - Artist
+  - Duration
+
+### 4. Playlist Statistics
+Generate useful insights about a playlist:
+- Total number of songs.
+- Total playlist duration.
+- Average song duration.
+- Most common artist.
+
+### 5. Playback System
+- Load a playlist for playback.
 - Play the currently selected song.
-- Navigate to the next and previous songs.
+- Navigate to the next song.
+- Navigate to the previous song.
 - Shuffle playlist order.
 - View the currently selected song.
-- Maintain recently played history.
 
-*Note: Playback is currently simulated through a background consumer thread. Actual audio playback is not implemented.*
+**Note:** Playback is simulated through console output and background processing; actual audio playback is not implemented.
 
-### ⚡ Java Concepts Demonstrated
-- Object-Oriented Programming (OOP)
-- JDBC and PreparedStatement
-- Java Collections Framework
-- Queue and LinkedList
-- Comparator and sorting
-- Stream API
-- Multithreading
-- Producer-Consumer pattern
-- `synchronized`, `wait()`, and `notifyAll()`
-- Exception handling
+### 6. Playback History
+- Automatically record songs processed by the playback service.
+- Store playback records in the MySQL database.
+- View recently played songs.
 
-## 🛠️ Tech Stack
+### 7. Top 5 Most Played Songs
+- Calculate how many times each song has been played.
+- Rank songs by playback count.
+- Display the five most-played songs.
+- Generate rankings using SQL aggregation.
+
+## 🛠️ Technology Stack
 
 | Technology | Purpose |
 |---|---|
-| Java | Backend programming |
-| JDBC | Database connectivity |
-| MySQL | Relational database |
+| Java 17 | Application development |
+| JDBC | Java-MySQL connectivity |
+| MySQL 8 | Relational database |
+| Collections Framework | Managing song and playlist data |
+| Stream API | Filtering, sorting and analytics |
+| Multithreading | Background playback processing |
+| Producer-Consumer Pattern | Queue-based playback processing |
 | VS Code | Development environment |
-| Git & GitHub | Version control |
 
-## 🏗️ Project Architecture
-
-The project follows a layered architecture:
+## 📂 Project Structure
 
 ```text
 MusicPlaylistEngine/
 │
-├── src/
-│   ├── config/
-│   │   └── DBConnection.java
-│   │
-│   ├── model/
-│   │   ├── Song.java
-│   │   └── Playlist.java
-│   │
-│   ├── dao/
-│   │   ├── SongDAO.java
-│   │   ├── PlaylistDAO.java
-│   │   └── HistoryDAO.java
-│   │
-│   ├── service/
-│   │   ├── SongService.java
-│   │   ├── PlaylistService.java
-│   │   └── PlaybackService.java
-│   │
-│   ├── playback/
-│   │   ├── PlaybackQueue.java
-│   │   └── PlaybackManager.java
-│   │
-│   └── Main.java
-│
-├── lib/
-│   └── mysql-connector-j.jar
-│
-├── README.md
-└── .gitignore
-```
-
-## 🗄️ Database Design
-
-Database name: `music_playlist_engine`
-
-The application uses four tables:
-
-| Table | Description |
-|---|---|
-| `songs` | Stores song information |
-| `play
+├──
